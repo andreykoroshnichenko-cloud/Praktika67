@@ -1,0 +1,6 @@
+build/
+car_rental
+car_rental.exe
+*.o
+*.obj
+.DS_Store
