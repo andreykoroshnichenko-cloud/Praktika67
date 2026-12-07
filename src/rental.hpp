@@ -25,7 +25,7 @@ private:
     friend class RentalSystem;
 };
 
-enum class RentalState { Selected, DocumentsChecked };
+enum class RentalState { Selected, DocumentsChecked, ContractSigned };
 std::string rentalStateName(RentalState state);
 
 struct Customer {
@@ -40,12 +40,17 @@ public:
     int carId() const { return carId_; }
     const Customer& customer() const { return customer_; }
     RentalState state() const { return state_; }
+    int days() const { return days_; }
+    Money dailyRate() const { return dailyRate_; }
+    Money contractCost() const { return dailyRate_ * days_; }
 private:
     Rental(int id, int carId, const Customer& customer);
     int id_;
     int carId_;
     Customer customer_;
     RentalState state_ = RentalState::Selected;
+    int days_ = 0;
+    Money dailyRate_ = 0;
     friend class RentalSystem;
 };
 
@@ -61,6 +66,7 @@ public:
     int selectCar(int carId, const std::string& customerName);
     void checkDocuments(int id, const std::string& identityDocument,
                         const std::string& drivingLicense, bool approved);
+    void signContract(int id, int days);
 private:
     std::vector<Car> cars_;
     std::vector<Rental> rentals_;

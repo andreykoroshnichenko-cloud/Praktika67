@@ -64,6 +64,7 @@ std::string rentalStateName(RentalState state) {
     switch (state) {
     case RentalState::Selected: return "Обрано авто";
     case RentalState::DocumentsChecked: return "Документи перевірено";
+    case RentalState::ContractSigned: return "Договір оформлено";
     }
     return "Невідомий";
 }
@@ -115,10 +116,23 @@ void RentalSystem::checkDocuments(int id, const std::string& identityDocument,
         throw std::invalid_argument("Потрібні документ особи та водійське посвідчення.");
     }
     if (!approved) {
-        throw std::invalid_argument("Документи не підтверджено. Виправте дані або скасуйте оренду.");
+        throw std::invalid_argument("Документи не підтверджено. Виправте дані та повторіть перевірку.");
     }
     r.customer_.identityDocument = identityDocument;
     r.customer_.drivingLicense = drivingLicense;
     r.state_ = RentalState::DocumentsChecked;
+}
+
+void RentalSystem::signContract(int id, int days) {
+    Rental& r = mutableRental(id);
+    if (r.state_ != RentalState::DocumentsChecked) {
+        throw std::invalid_argument("Договір можна оформити лише після перевірки документів і тільки один раз.");
+    }
+    if (days < 1 || days > 365) {
+        throw std::invalid_argument("Термін оренди: від 1 до 365 днів.");
+    }
+    r.days_ = days;
+    r.dailyRate_ = car(r.carId_).dailyRate();
+    r.state_ = RentalState::ContractSigned;
 }
 }

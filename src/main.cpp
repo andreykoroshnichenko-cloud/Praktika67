@@ -38,6 +38,19 @@ void showRentals(const RentalSystem& system) {
                   << r.customer().name << " | " << rentalStateName(r.state()) << '\n';
     if (system.rentals().empty()) std::cout << "Заявок поки немає.\n";
 }
+void showContract(const RentalSystem& system, int id) {
+    const Rental& r = system.rental(id);
+    if (r.state() != RentalState::ContractSigned) {
+        throw std::invalid_argument("Договір ще не оформлено.");
+    }
+    const Car& car = system.car(r.carId());
+    std::cout << "\nДоговір #" << r.id()
+              << "\nКлієнт: " << r.customer().name
+              << "\nАвтомобіль: " << car.model() << " (ID " << car.id() << ")"
+              << "\nТермін: " << r.days() << " днів"
+              << "\nТариф: " << r.dailyRate() << " грн/доба"
+              << "\nВартість оренди за договором: " << r.contractCost() << " грн\n";
+}
 }
 
 int main() {
@@ -48,8 +61,8 @@ int main() {
             std::cout << "\n1. Автомобілі\n2. Пошук моделі (з урахуванням регістру)\n"
                          "3. Сортування за ціною\n";
             std::cout << "4. Обрати авто\n5. Перевірити документи\n6. Список заявок\n";
-            std::cout << "0. Вихід\n";
-            const int choice = readNumber("> ", 0, 6);
+            std::cout << "7. Оформити договір\n8. Переглянути договір\n0. Вихід\n";
+            const int choice = readNumber("> ", 0, 8);
             if (choice == 0) break;
             try {
                 switch (choice) {
@@ -73,6 +86,27 @@ int main() {
                     break;
                 }
                 case 6: showRentals(system); break;
+                case 7: {
+                    const int id = readId();
+                    const Rental& r = system.rental(id);
+                    if (r.state() != RentalState::DocumentsChecked) {
+                        throw std::invalid_argument("Договір можна оформити лише після перевірки документів і тільки один раз.");
+                    }
+                    const Car& car = system.car(r.carId());
+                    const int days = static_cast<int>(readNumber("Кількість днів (1–365): ", 1, 365));
+                    std::cout << "Клієнт: " << r.customer().name
+                              << "\nАвтомобіль: " << car.model()
+                              << "\nТариф: " << car.dailyRate() << " грн/доба"
+                              << "\nВартість оренди: " << car.dailyRate() * days << " грн\n";
+                    if (readNumber("Підтвердити оформлення договору? 1/0: ", 0, 1) == 1) {
+                        system.signContract(id, days);
+                        showContract(system, id);
+                    } else {
+                        std::cout << "Оформлення договору не підтверджено.\n";
+                    }
+                    break;
+                }
+                case 8: showContract(system, readId()); break;
                 default: std::cout << "Невідомий пункт меню.\n";
                 }
             } catch (const std::exception& e) {
