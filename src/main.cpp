@@ -40,7 +40,7 @@ void showRentals(const RentalSystem& system) {
 }
 void showContract(const RentalSystem& system, int id) {
     const Rental& r = system.rental(id);
-    if (r.state() != RentalState::ContractSigned) {
+    if (r.state() != RentalState::ContractSigned && r.state() != RentalState::Issued) {
         throw std::invalid_argument("Договір ще не оформлено.");
     }
     const Car& car = system.car(r.carId());
@@ -61,8 +61,8 @@ int main() {
             std::cout << "\n1. Автомобілі\n2. Пошук моделі (з урахуванням регістру)\n"
                          "3. Сортування за ціною\n";
             std::cout << "4. Обрати авто\n5. Перевірити документи\n6. Список заявок\n";
-            std::cout << "7. Оформити договір\n8. Переглянути договір\n0. Вихід\n";
-            const int choice = readNumber("> ", 0, 8);
+            std::cout << "7. Оформити договір\n8. Переглянути договір\n9. Видати автомобіль\n0. Вихід\n";
+            const int choice = readNumber("> ", 0, 9);
             if (choice == 0) break;
             try {
                 switch (choice) {
@@ -107,6 +107,25 @@ int main() {
                     break;
                 }
                 case 8: showContract(system, readId()); break;
+                case 9: {
+                    const int id = readId();
+                    const Rental& r = system.rental(id);
+                    if (r.state() != RentalState::ContractSigned) {
+                        throw std::invalid_argument("Авто можна видати лише після оформлення договору і тільки один раз.");
+                    }
+                    const Car& car = system.car(r.carId());
+                    std::cout << "Клієнт: " << r.customer().name
+                              << "\nАвтомобіль: " << car.model()
+                              << "\nОдометр при видачі: " << car.odometer() << " км\n";
+                    if (readNumber("Підтвердити видачу автомобіля? 1/0: ", 0, 1) == 1) {
+                        system.issueCar(id);
+                        std::cout << "Автомобіль видано клієнту. Початковий одометр: "
+                                  << r.startOdometer() << " км\n";
+                    } else {
+                        std::cout << "Видачу автомобіля не підтверджено.\n";
+                    }
+                    break;
+                }
                 default: std::cout << "Невідомий пункт меню.\n";
                 }
             } catch (const std::exception& e) {

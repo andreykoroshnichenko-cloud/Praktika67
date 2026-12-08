@@ -5,7 +5,7 @@
 
 namespace rental {
 using Money = long long;
-enum class CarState { Available, Reserved };
+enum class CarState { Available, Reserved, Rented };
 std::string carStateName(CarState state);
 
 class Car {
@@ -25,7 +25,7 @@ private:
     friend class RentalSystem;
 };
 
-enum class RentalState { Selected, DocumentsChecked, ContractSigned };
+enum class RentalState { Selected, DocumentsChecked, ContractSigned, Issued };
 std::string rentalStateName(RentalState state);
 
 struct Customer {
@@ -41,6 +41,7 @@ public:
     const Customer& customer() const { return customer_; }
     RentalState state() const { return state_; }
     int days() const { return days_; }
+    int startOdometer() const { return startOdometer_; }
     Money dailyRate() const { return dailyRate_; }
     Money contractCost() const { return dailyRate_ * days_; }
 private:
@@ -50,6 +51,7 @@ private:
     Customer customer_;
     RentalState state_ = RentalState::Selected;
     int days_ = 0;
+    int startOdometer_ = 0;
     Money dailyRate_ = 0;
     friend class RentalSystem;
 };
@@ -67,6 +69,7 @@ public:
     void checkDocuments(int id, const std::string& identityDocument,
                         const std::string& drivingLicense, bool approved);
     void signContract(int id, int days);
+    void issueCar(int id);
 private:
     std::vector<Car> cars_;
     std::vector<Rental> rentals_;

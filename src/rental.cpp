@@ -13,6 +13,7 @@ std::string carStateName(CarState state) {
     switch (state) {
     case CarState::Available: return "Вільний";
     case CarState::Reserved: return "Зарезервований";
+    case CarState::Rented: return "В оренді";
     }
     return "Невідомий";
 }
@@ -65,6 +66,7 @@ std::string rentalStateName(RentalState state) {
     case RentalState::Selected: return "Обрано авто";
     case RentalState::DocumentsChecked: return "Документи перевірено";
     case RentalState::ContractSigned: return "Договір оформлено";
+    case RentalState::Issued: return "Авто видано";
     }
     return "Невідомий";
 }
@@ -134,5 +136,19 @@ void RentalSystem::signContract(int id, int days) {
     r.days_ = days;
     r.dailyRate_ = car(r.carId_).dailyRate();
     r.state_ = RentalState::ContractSigned;
+}
+
+void RentalSystem::issueCar(int id) {
+    Rental& r = mutableRental(id);
+    if (r.state_ != RentalState::ContractSigned) {
+        throw std::invalid_argument("Авто можна видати лише після оформлення договору і тільки один раз.");
+    }
+    Car& car = mutableCar(r.carId_);
+    if (car.state_ != CarState::Reserved) {
+        throw std::invalid_argument("Автомобіль має бути зарезервований за цією заявкою.");
+    }
+    r.startOdometer_ = car.odometer_;
+    car.state_ = CarState::Rented;
+    r.state_ = RentalState::Issued;
 }
 }
